@@ -49,7 +49,7 @@ class ExtractSlateFrame(publish.Extractor):
         # Farm instances are rendered on the farm and slate generation
         # will be handled server-side; skip local extraction.
         if instance.data.get("farm"):
-            if not self.settings_use_slategen:
+            if self.settings_use_slategen:
                 return
 
         slate_node = instance.data.get("slateNode")
