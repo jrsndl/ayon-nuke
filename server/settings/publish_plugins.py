@@ -319,6 +319,7 @@ class ExtractSlateFrameModel(BaseSettingsModel):
         title="Key value mapping",
         default_factory=ExctractSlateFrameParamModel
     )
+    use_slategen: bool = SettingsField(True, title="Use premium Slate generator")
 
 
 class PublishPluginsModel(BaseSettingsModel):
@@ -609,7 +610,8 @@ DEFAULT_PUBLISH_PLUGIN_SETTINGS = {
                 "enabled": False,
                 "template": ""
             }
-        }
+        },
+        "use_slategen": True
     },
     "IncrementScriptVersion": {
         "enabled": True,

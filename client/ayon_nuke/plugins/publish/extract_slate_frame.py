@@ -12,7 +12,7 @@ from ayon_nuke.api import (
     duplicate_viewer_input_process_node
 )
 from ayon_nuke.api.utils import mark_extracted_slate_file
-
+from ayon_nuke.api.plugin import get_publish_config
 
 class ExtractSlateFrame(publish.Extractor):
     """Extracts movie and thumbnail with baked in luts
@@ -41,12 +41,16 @@ class ExtractSlateFrame(publish.Extractor):
             "enabled": False, "template": ""
         }
     }
+    
+    settings = get_publish_config().get("ExtractSlateFrame", {})
+    settings_use_slategen = settings.get("use_slategen", True)
 
     def process(self, instance):
         # Farm instances are rendered on the farm and slate generation
         # will be handled server-side; skip local extraction.
         if instance.data.get("farm"):
-            return
+            if not self.settings_use_slategen:
+                return
 
         slate_node = instance.data.get("slateNode")
         if not slate_node:
@@ -318,11 +322,12 @@ class ExtractSlateFrame(publish.Extractor):
         slate_path = os.path.join(
             os.path.dirname(instance.data["path"]), slate_filename)
         if slate_filename != first_filename and os.path.isfile(slate_path):
-            # A later publish of the same folder must not take the slate for
-            # a rendered frame; both files are removed after publishing.
-            marker_path = mark_extracted_slate_file(slate_path)
-            instance.context.data.setdefault("cleanupFullPaths", []).extend(
-                path for path in (slate_path, marker_path) if path)
+            if self.settings_use_slategen:
+                # A later publish of the same folder must not take the slate for
+                # a rendered frame; both files are removed after publishing.
+                marker_path = mark_extracted_slate_file(slate_path)
+                instance.context.data.setdefault("cleanupFullPaths", []).extend(
+                    path for path in (slate_path, marker_path) if path)
 
         # Find matching representation based on first filename
         matching_repre = None
